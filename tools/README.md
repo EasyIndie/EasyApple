@@ -23,7 +23,7 @@
 | `uiscan.swift` | `ui-scan` 用的原生 OCR 引擎(被 `_common.sh` 编译缓存,不单独跑) |
 | `new-app.sh` | 从仓库根 `template/` 生成 `apps/<Name>/`(支持 `--dest`,生成后自检残留) |
 | `test-template.sh` | **模板冒烟**:临时生成 → build → test → 删除(改 `template/` 后必跑) |
-| `handoff-app.sh` | **交付**:预检 + 导出「应用 + 工具链」自包含仓库 + manifest/sha256(见 docs/10) |
+| `handoff-app.sh` | **交付**:`--to` 导出「应用 + 工具链」自包含小仓库；`--target/--prefix` 加法式导入已有业务仓；预检 + manifest/sha256 (见 docs/10) |
 | `sync-version.sh` | 版本唯一来源(D8)输出 / 校验 |
 | `verify-all.sh` | 总验收:repo-check → doctor → sync-version → template → 每应用 build → test → run-sim → ui-dump → ui-assert |
 | `release.sh` | Conventional Commits → SemVer;改版本 / 打 tag |
@@ -38,6 +38,7 @@ tools/run-sim.sh --screenshot /tmp/a.png    # 一条命令跑 iOS 模拟器(自�
 tools/run-sim.sh --udid <UDID>              # 指定设备(同名多 runtime 时最稳)
 tools/test-template.sh                      # 模板冒烟
 tools/handoff-app.sh EnvDemo --to ../EnvDemo   # 交付干跑(加 --write 才写)
+tools/handoff-app.sh MyApp --target ../BusinessRepo --prefix clients/apple --check
 tools/test-ios.sh                           # 单测跑在 iOS 运行时(不需要工程文件)
 tools/ui-scan.sh --input /tmp/a.png         # OCR 文本验收
 tools/ui-assert.sh --contains "arm64"        # 文本断言(可进 CI)

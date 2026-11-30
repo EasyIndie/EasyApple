@@ -10,8 +10,9 @@
 ## 0. 背景与目标
 
 做一个对标 [`EasyIndie/EasyAndroid`](https://github.com/EasyIndie/EasyAndroid) 的
-**Apple 平台无 IDE 命令行开发实践库**,沉淀「只靠命令行构建/运行/验收 iOS + macOS
-应用」的结论与脚本。
+**Apple 平台无 IDE 命令行开发实践库 + 通用应用孵化器**：
+沉淀「只靠命令行构建/运行/验收 iOS + macOS 应用」的结论与脚本，并让应用在
+`apps/<Name>` 创建、验收、交付到业务仓库。
 
 ### 0.1 硬前提(已定,不反复)
 
@@ -184,10 +185,22 @@
   `RuntimeDecoderManifest` 改用运行时探测;模拟器 12 次 seek/pause 压测通过;真机压测留下一阶段
 - [x] **H8** 媒体控制:`MPNowPlayingInfoCenter` / `MPRemoteCommandCenter` 已接;
   剩余:艺术家页、专辑页、定位当前曲目、App 图标与商店物料
-- [x] **H9** 跨端 conformance:`tools/conformance-apple.sh` 比对 upstream v1.4.0 报告;
+- [x] **H9** 跨端 conformance:已随客户端迁到 `clients/apple/scripts/conformance.sh`;
   22/22 fixture 通过(SID 容差、MO3 seek 预期差异),不进入常规 CI
 - [x] **H10** 真机自动签名/安装:iPhone SE3(iOS 27.2)+ iPad Pro 12.9"(iPadOS 27.2.1);
   `run-device.sh` 自动挑 Xcode wildcard profile,原生 MOD 流式播放通过;锁屏/线控/CarPlay 人工点验
+
+## Phase I — 通用应用孵化器收口
+
+> 和 EasyAndroid 一样：`apps/` 只放孵化中的应用，`template/` 起骨架，
+> `EnvDemo` 只做工具链自检，业务应用成熟后迁出。
+
+- [x] **I1** README/AGENTS/PLAN 明确 EasyApple 是**通用 Apple 应用孵化器**
+- [x] **I2** `handoff-app.sh` 增加 `--target <已有仓库> --prefix <目录> --check/--write`；
+  只导入 tracked 应用源码，不复制 `tools/` / `template/`
+- [x] **I3** `apps/` 只剩 `EnvDemo`；OrzMusic 已迁到
+  `OrzGeeker/OrzMusic/clients/apple`
+- [x] **I4** 通用文档与示例使用 `<App>` / `<BundleID>` 占位，应用专属细节跟应用/业务仓库走
 
 
 ---
@@ -231,6 +244,7 @@
 | 2026-11-24 | Phase H 第三阶段:接入 OrzAudioCore v1.4.0 full;流式 PCM(AVAudioEngine + ring buffer);原生 seek/pause 压测;跨端 conformance 22/22 | 去掉整曲 WAV、验证 Apple 与 upstream 报告一致 |
 | 2026-11-24 | Phase H 第四阶段:iPhone SE3 / iPad Pro 12.9" 自动签名、安装、原生流式播放；`--platform iOSDevice` + `run-device.sh` | 真机已配对，打通开发签名/装机链路 |
 | 2026-11-30 | OrzMusic Apple 客户端迁出到 `OrzGeeker/OrzMusic/clients/apple`（PR #72 / `3a43c19`）；EasyApple 删除 `apps/OrzMusic`，保留通用工具/模板/知识库 | 与 EasyAndroid 客户端仓外置一致 |
+| 2026-11-30 | 明确 EasyApple 为通用 Apple 应用孵化器；`handoff-app.sh --target/--prefix` 支持导入已有业务仓；`apps/` 只留 EnvDemo 自检 | 对齐 EasyAndroid 的孵化器定位 |
 
 ---
 

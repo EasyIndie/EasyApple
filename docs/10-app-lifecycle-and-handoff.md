@@ -3,7 +3,8 @@
 > **状态:已落地并实测**(模板冒烟、`handoff-app.sh` 导出后可在新目录独立构建/单测/自检)。
 >
 > 这一篇是 EasyAndroid 的 [`docs/12-client-repos`](https://github.com/EasyIndie/EasyAndroid/blob/main/docs/12-client-repos.md)
-> 在 Apple 侧的对应物:应用在 `apps/` 里孵化,成熟后交付成独立仓库,工具链跟着走。
+> 在 Apple 侧的对应物:EasyApple 是**通用应用孵化器**，应用在 `apps/` 里孵化，
+> 成熟后交付成独立小仓库，或用 `--target/--prefix` 加法式导入已有业务仓库。
 
 ## 1. 三个角色,不要混
 
@@ -11,7 +12,7 @@
 |---|---|---|
 | [`template/`](../template/) | 新应用脚手架(`new-app.sh` 的复制源) | ❌ 不在 `apps/` 下 |
 | `apps/EnvDemo/` | **示例 + 自检应用**,验证工具链链路 | ✅ |
-| `apps/<Name>/` | 业务应用孵化区 | ✅ |
+| `apps/<Name>/` | 业务应用孵化区（成熟后迁出） | ✅ |
 
 历史包袱:EnvDemo 曾经同时兼任模板,`new-app.sh` 直接 `cp -R apps/EnvDemo`。
 结果是**模板会随示例代码漂移**,新工程还带着环境探测代码。现在模板独立(D18)。
@@ -58,13 +59,24 @@ CI 与 `verify-all.sh` 都包含这一步。
 
 ```bash
 tools/handoff-app.sh MyApp --to ../MyApp            # 干跑:只做预检,不写文件
-tools/handoff-app.sh MyApp --to ../MyApp --write    # 真正导出
+tools/handoff-app.sh MyApp --to ../MyApp --write    # 真正导出为自包含小仓库
+
+# 已有业务仓库：只导入 tracked 的应用源码，不复制 tools/template
+tools/handoff-app.sh MyApp --target ../BusinessRepo --prefix clients/apple --check
+tools/handoff-app.sh MyApp --target ../BusinessRepo --prefix clients/apple --write
 ```
 
-### 4.1 为什么导出「应用 + 工具链」而不是只导出应用
+### 4.1 两种交付模式
 
-所有脚本都用 `REPO_ROOT/apps/<App>` 找应用。只把源码甩出去,对方拿到的是**构建不了的壳**。
-所以导出内容是一个能独立运行的小仓库:
+- **`--to <新目录>`**：导出成独立小仓库（应用 + 工具链 + template），适合还没有业务仓库，
+  或希望对方从零自带完整工具链。
+- **`--target <已有仓库> --prefix <目录>`**：只把 `apps/<App>` 的 tracked 文件加法式导入
+  已有仓库（例如 `clients/apple`），不复制 `tools/`、`template/`、文档和 CI；目标仓接管
+  构建与发版。
+
+`--to` 模式导出「应用 + 工具链」而不是只导出应用，是因为这些脚本都用
+`REPO_ROOT/apps/<App>` 找应用；只甩源码，对方拿到的是**构建不了的壳**。
+独立小仓库结构：
 
 ```
 <目标目录>/
@@ -83,6 +95,19 @@ tools/handoff-app.sh MyApp --to ../MyApp --write    # 真正导出
 ```bash
 tools/verify-all.sh          # repo-check → doctor → build → test → 模拟器 → OCR
 ```
+
+`--target` 模式只生成：
+
+```
+<目标仓库>/<prefix>/
+├── Package.swift / Sources / Tests / README / ui-assertions.txt
+├── version.properties
+├── CHANGELOG.md
+├── handoff-migration.md
+└── handoff-manifest.txt
+```
+
+目标仓再补自己的 CI / 脚本 / 文档路径；签名 profile、`.build`、截图不会导出。
 
 ### 4.2 预检项
 

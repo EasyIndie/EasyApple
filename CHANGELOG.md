@@ -13,6 +13,10 @@
   [`OrzGeeker/OrzMusic`](https://github.com/OrzGeeker/OrzMusic) 的 `clients/apple/`
   （PR #72 / merge `3a43c19`）。EasyApple 删除孵化区，保留通用设备/模拟器工具、
   `template/`、`apps/EnvDemo` 与知识库；`docs/11` 保留迁移记录。
+- **通用应用孵化器定位**：README/AGENTS/PLAN 明确 EasyApple 与 EasyAndroid 对齐，
+  不只服务单个应用；`apps/<Name>` 孵化，`template/` 起骨架，`EnvDemo` 只做自检。
+  `handoff-app.sh` 新增 `--target/--prefix`，可把 tracked 应用源码加法式导入已有业务仓，
+  不再只能导出独立小仓库。
 
 ### Added
 

@@ -2,8 +2,9 @@
 
 给 AI 编码智能体的仓库说明。人类读者请看 [README.md](README.md)。
 
-本仓库是 **Apple 平台(iOS/macOS)无 IDE 命令行开发**的实践沉淀库,对标
-[`EasyIndie/EasyAndroid`](https://github.com/EasyIndie/EasyAndroid)。
+本仓库是 **Apple 平台(iOS/macOS)无 IDE 命令行开发**的实践沉淀库，同时是
+**通用 Apple 应用孵化器**：应用在 `apps/<Name>` 创建、构建、验收，成熟后迁到业务仓库。
+对标 [`EasyIndie/EasyAndroid`](https://github.com/EasyIndie/EasyAndroid)。
 
 > **当前阶段:执行期。** 开发机 = **M1 Air(macOS 27.2 / Xcode 27.2 / arm64)**。构建、模拟器、
 > 验收都在本机完成。规划期(Windows 上推演)已结束,交接文档已删除。
@@ -44,7 +45,12 @@
 12. **新应用只能从仓库根 `template/` 生成,不要拿 `apps/EnvDemo` 当模板。**
     `tools/new-app.sh` 已改为复制 `template/`;EnvDemo 只是示例 + 自检应用。
     改过 `template/` 必须跑 `tools/test-template.sh`(真实构建 + 单测)。
-13. **改 workflow / 文档 / 决策后跑 `tools/repo-check.sh`。** 它守:workflow 的
+13. **文档边界：`docs/` 只放跨应用通用知识；应用专属文档跟应用/业务仓库走。**
+    - 通用：环境、模拟器、真机签名、打包、发版、验收流程。
+    - 应用专属：API、架构、模块、商店资料、验收记录 → 应用的 `README.md` / `docs/`，
+      或迁出后的业务仓库。
+    - 示例命令用 `<App>` / `<BundleID>` 占位，不把某个应用的包名/API 写进常驻通用文档。
+14. **改 workflow / 文档 / 决策后跑 `tools/repo-check.sh`。** 它守:workflow 的
     `runs-on` 不写 `-latest`、action 主版本不倒退、EasyRelease pin 到具体 tag、
     文档相对链接、应用必备文件、决策索引、敏感信息。`verify-all.sh` 与 CI 都会跑。
 
@@ -57,14 +63,17 @@ PLAN.md              执行计划(活文档)
 docs/research/       规划期调研(带「怎么复核」)
 docs/00-decisions.md 决策记录(决策/理由/状态/怎么改)
 docs/NN-*.md         执行期文档(实测后写,执行阶段创建)
-apps/                可运行的 SwiftPM 工程(示例/孵化区；业务客户端迁出后只留 EnvDemo)
+apps/                **通用应用孵化区**：apps/<Name> 创建/验收，成熟后迁出；
+                     EnvDemo 只做工具链自检，不是模板
 template/            新应用脚手架(new-app.sh 的复制源,不参与发版)
 tools/               构建/模拟器/验收/交付脚本
 version.properties   版本号唯一来源
 .agents/skills/       Apple 开发项目共享的 Codex 技能
 ```
 
-- **OrzMusic Apple 客户端**已迁至 [`OrzGeeker/OrzMusic`](https://github.com/OrzGeeker/OrzMusic) 的 `clients/apple/`，不在本仓库构建；EasyApple 保留通用工具、模板与知识库。
+- **当前孵化区**：`apps/` 只剩 `EnvDemo`；OrzMusic Apple 客户端已迁至
+  [`OrzGeeker/OrzMusic/clients/apple`](https://github.com/OrzGeeker/OrzMusic/tree/main/clients/apple)，
+  不在本仓库构建。EasyApple 保留通用工具、模板和知识库。
 - **新的调研结论** → `docs/research/`,并在 `docs/research/README.md` 加一行。
 - **新的决定** → `docs/00-decisions.md`,分配下一个 `Dx` 编号。
 - **踩到的坑** → 执行期进 `docs/08-gotchas.md`。

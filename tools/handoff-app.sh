@@ -4,6 +4,12 @@
 #   tools/handoff-app.sh EnvDemo --to ../EnvDemo            # 干跑,只检查
 #   tools/handoff-app.sh EnvDemo --to ../EnvDemo --write    # 真正导出
 #   tools/handoff-app.sh EnvDemo --to ../EnvDemo --write --force
+#   tools/handoff-app.sh OrzMusic --target ../OrzMusic --prefix clients/apple --check
+#
+# 两种模式：
+#   --to <新目录>       导出成自包含小仓库（应用 + 工具链 + template）
+#   --target <已有仓库> --prefix <目录>
+#                       只把应用源码加法式导入已有仓库；不复制 tools/template
 #
 # 为什么导出整套工具链:工具脚本按 REPO_ROOT/apps/<App> 找应用。只把应用源码甩出去,
 # 对方拿到的是「构建不了的壳」。所以这里导出 apps/<App> + 运行所需 tools/ + template/
@@ -23,14 +29,20 @@ source "$(dirname "${BASH_SOURCE[0]}")/_common.sh"
 
 APP=""
 DEST=""
+TARGET=""
+PREFIX=""
 WRITE=0
 FORCE=0
+CHECK=0
 
 while [ $# -gt 0 ]; do
   case "$1" in
     --to) DEST="${2:?--to 需要一个目录}"; shift 2 ;;
+    --target) TARGET="${2:?--target 需要一个已有仓库}"; shift 2 ;;
+    --prefix) PREFIX="${2:?--prefix 需要一个目录}"; shift 2 ;;
     --write) WRITE=1; shift ;;
     --force) FORCE=1; shift ;;
+    --check) CHECK=1; shift ;;
     -*) die "未知参数: $1" ;;
     *)
       [ -z "$APP" ] || die "只能指定一个应用"
@@ -38,18 +50,30 @@ while [ $# -gt 0 ]; do
   esac
 done
 
-[ -n "$APP" ] || die "用法: tools/handoff-app.sh <AppName> --to <目录> [--write] [--force]"
-[ -n "$DEST" ] || die "缺少 --to <目录>"
+[ -n "$APP" ] || die "用法: tools/handoff-app.sh <AppName> --to <目录> | --target <仓库> --prefix <目录> [--write] [--force]"
 APP_DIR="$REPO_ROOT/apps/$APP"
 [ -f "$APP_DIR/Package.swift" ] || die "找不到应用: apps/$APP"
 
-# 目标目录不能是仓库自身、apps/ 内部或根目录
-mkdir -p "$(dirname "$DEST")"
-DEST_ABS="$(cd "$(dirname "$DEST")" && pwd)/$(basename "$DEST")"
-case "$DEST_ABS" in
-  /|"$REPO_ROOT"|"$REPO_ROOT"/apps|"$REPO_ROOT"/apps/*)
-    die "拒绝导出到 $DEST_ABS(不能是仓库根 / apps/)" ;;
-esac
+if [ -n "$TARGET" ]; then
+  [ -z "$DEST" ] || die "--target 与 --to 不能同时使用"
+  [ -n "$PREFIX" ] || die "--target 模式需要 --prefix <目录>"
+  [ -d "$TARGET" ] || die "目标仓库不存在: $TARGET"
+  TARGET_ABS="$(cd "$TARGET" && pwd)"
+  git -C "$TARGET_ABS" rev-parse --show-toplevel >/dev/null 2>&1     || die "目标不是 Git 仓库: $TARGET_ABS"
+  case "$PREFIX" in
+    /*|..|../*|*/../* ) die "拒绝非法 --prefix: $PREFIX" ;;
+  esac
+  DEST_ABS="$TARGET_ABS/${PREFIX%/}"
+else
+  [ -n "$DEST" ] || die "缺少 --to <目录> 或 --target/--prefix"
+  # 目标目录不能是仓库自身、apps/ 内部或根目录
+  mkdir -p "$(dirname "$DEST")"
+  DEST_ABS="$(cd "$(dirname "$DEST")" && pwd)/$(basename "$DEST")"
+  case "$DEST_ABS" in
+    /|"$REPO_ROOT"|"$REPO_ROOT"/apps|"$REPO_ROOT"/apps/*)
+      die "拒绝导出到 $DEST_ABS(不能是仓库根 / apps/)" ;;
+  esac
+fi
 
 echo "== EasyApple handoff: $APP =="
 echo "目标: $DEST_ABS"
@@ -105,6 +129,55 @@ echo
 if [ "$FAIL" -ne 0 ]; then
   echo "== 预检失败 $FAIL 项 / 警告 $WARN 项;未写入任何文件 =="
   exit 1
+fi
+
+# ---- 3a. 已有仓库：加法式导入 ----
+if [ -n "$TARGET" ]; then
+  echo "== 导入目标 =="
+  echo "  · $DEST_ABS/"
+  echo "  · 只导出 tracked 的 apps/${APP}；不复制 tools/template"
+  if [ "$WRITE" != 1 ] || [ "$CHECK" = 1 ]; then
+    echo
+    echo "== 干跑通过（警告 $WARN 项）；加 --write 真写入 =="
+    exit 0
+  fi
+  if [ -e "$DEST_ABS" ] && [ "$FORCE" != 1 ]; then
+    die "目标已存在: $DEST_ABS（要覆盖加 --force）"
+  fi
+  [ "$FORCE" = 1 ] && rm -rf "$DEST_ABS"
+  mkdir -p "$DEST_ABS"
+  note "用 git archive 导入 tracked 应用文件"
+  git -C "$REPO_ROOT" archive --format=tar "HEAD:apps/$APP" | tar -xf - -C "$DEST_ABS"
+  cp "$REPO_ROOT/version.properties" "$DEST_ABS/version.properties"
+  cat > "$DEST_ABS/CHANGELOG.md" <<EOF
+# Changelog
+
+## [$VERSION] - 交付自 EasyApple
+
+- 从 EasyApple \`$COMMIT\` 导入 \`apps/$APP\`；目标是业务仓库中的 \`$PREFIX\`。
+- 迁移提交建议使用 \`refactor(${APP}): import from EasyApple@$COMMIT\`。
+EOF
+  cat > "$DEST_ABS/handoff-migration.md" <<EOF
+# 从 EasyApple 导入
+
+- 来源：\`https://github.com/EasyIndie/EasyApple\` \`$COMMIT\`
+- 源路径：\`apps/$APP\`
+- 目标路径：\`$PREFIX\`
+- 工具链：只复制了应用源码；构建/发版脚本与 CI 由目标仓接管。
+- 签名 profile、\`.build\`、截图等未导出。
+EOF
+  {
+    echo "# EasyApple import manifest"
+    echo "app=$APP"
+    echo "source_commit=$COMMIT"
+    echo "version=$VERSION"
+    echo "target_prefix=$PREFIX"
+    echo
+    ( cd "$DEST_ABS" && find . -type f ! -name 'handoff-manifest*' | LC_ALL=C sort | while IFS= read -r f; do shasum -a 256 "$f"; done )
+  } > "$DEST_ABS/handoff-manifest.txt"
+  ok "已导入: $DEST_ABS"
+  note "下一步：目标仓补 CI / 脚本 / 文档路径，再跑目标仓测试"
+  exit 0
 fi
 
 # ---- 3. 计划 ----
