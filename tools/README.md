@@ -12,7 +12,9 @@
 | `build.sh` | `swift build`(macOS,先校验版本;无参 = 遍历所有应用) |
 | `test.sh` | `swift test`(宿主机 macOS,无参 = 遍历所有应用) |
 | `test-ios.sh` | **iOS 运行时单测**:`xcodebuild test -scheme <包名>-Package`(SwiftPM 包,无需 `.xcodeproj`) |
-| `bundle.sh` | **原生打包**:拼 `.app`(macOS / iOSSimulator)+ ad-hoc 签名 |
+| `bundle.sh` | **原生打包**:拼 `.app`(macOS / iOSSimulator / iOSDevice)+ 签名 |
+| `run-device.sh` | 真机冒烟:自动挑 Xcode 自动签名 profile → `devicectl` 安装/启动/截图 |
+| `run-device.sh` 用法 | `tools/run-device.sh --app OrzMusic --udid <UDID> --screenshot /tmp/a.png`；profile 从 Xcode 自动签名目录自动发现，不入库 |
 | `run-sim.sh` | 打包并在 iOS 模拟器运行(boot→install→launch,可选截图;自动挑设备 / `--udid`) |
 | `sim.sh` | `simctl` 常用操作封装(含 `udid` 解析) |
 | `ui-dump.sh` | 截图验收(截图为先,D7);自动固定状态栏/外观/字号,截完恢复 |
@@ -54,11 +56,11 @@ tools/release.sh --dry-run                  # 看下一个版本号
 - **仓库自检与工具链自检分开**:`repo-check.sh` 不需要 Xcode(可在任何机器/CI 上跑),
   `doctor.sh` 查本机工具链。`verify-all.sh` 先跑前者。
 - **模拟器设备**:统一走 `simctl_resolve_device`(支持 UDID / 精确名 / 名字子串 / 自动)。
-  自动优先级:已启动 iPhone > `iPhone 17` > 最新 runtime;不要再手写 `grep | head -1`。
+  自动优先级:已启动 iPhone > `iPhone 18 Pro` > 最新 runtime;不要再手写 `grep | head -1`。
 - **多应用**:应用都在 `apps/<Name>/`(`new-app.sh` 生成)。`build.sh` / `test.sh` / `verify-all.sh`
   无参 = 遍历全部;`bundle.sh` / `run-sim.sh` 在只有一个应用时自动选,多个则必须 `--app <Name>`。
   新建应用 / 多应用约定见 [docs/02](../docs/02-swiftpm-project-conventions.md#6-新建应用多应用支持)。
-- `bundle.sh --platform` 支持 `macOS`(默认)与 `iOSSimulator`。
+- `bundle.sh --platform` 支持 `macOS`(默认)、`iOSSimulator` 与 `iOSDevice`；真机需要 `--profile <mobileprovision>`，profile 不入库。
 - iOS 构建命令:`xcrun swift build -c release --triple arm64-apple-ios-simulator --sdk <iphonesimulator sdk>`;
   产物在 `.build/out/Products/Release-iphonesimulator/`。
 - 版本号唯一来源是仓库根 `version.properties`;**源码里禁止版本字面量**(`sync-version.sh --check` 会拦)。

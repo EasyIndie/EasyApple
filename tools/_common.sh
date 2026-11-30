@@ -53,9 +53,24 @@ bundle_version_from_props() {
   printf '%d' "$(( major*10000 + minor*100 + patch ))"
 }
 
+# 应用 Bundle ID。
+#
+# 默认按仓库约定 com.easyapple.<小写应用名>;真实产品需要固定包名时,
+# 在 apps/<App>/bundle.properties 里写一行 bundle_id=... 覆盖(如 OrzMusic
+# 使用上游预留的 com.jokerhub.orzmusic.apple)。
+bundle_id_for_app() {
+  local app="$1" file id
+  file="$REPO_ROOT/apps/$app/bundle.properties"
+  if [ -f "$file" ]; then
+    id="$(sed -n 's/^[[:space:]]*bundle_id[[:space:]]*=[[:space:]]*//p' "$file" | head -1 | tr -d '[:space:]')"
+    [ -n "$id" ] && { printf '%s' "$id"; return; }
+  fi
+  printf 'com.easyapple.%s' "$(printf '%s' "$app" | tr '[:upper:]' '[:lower:]')"
+}
+
 # 解析模拟器设备:支持 UDID / 精确名字 / 名字子串;空参数 = 自动挑一台。
 #
-# 自动挑的优先级:已启动的 iPhone > 名字叫 iPhone 17 的 > 最新 runtime 的 iPhone。
+# 自动挑的优先级:已启动的 iPhone > 名字叫 iPhone 18 Pro 的 > 最新 runtime 的 iPhone。
 # 同名设备在多个 runtime 各有一份时,优先已启动的,其次较新 runtime ——
 # 不再「取列表里第一个」(那个顺序不保证,且会把 iOS 26 的设备选进来,见 docs/08)。
 # 只向 stdout 输出 UDID;选择结果走 stderr。
@@ -98,7 +113,7 @@ else:
     def score(it):
         ver, d = it
         return (d.get("state") == "Booted",
-                d.get("name") == "iPhone 17", ver)
+                d.get("name") == "iPhone 18 Pro", ver)
 
 ver, d = max(cands, key=score)
 print(d["udid"])
@@ -173,11 +188,14 @@ ui_env_lock() {
     UI_LOCK_APPEARANCE="$appearance"
     UI_LOCK_APPEARANCE_PREV="$(xcrun simctl ui "$udid" appearance 2>/dev/null || true)"
     xcrun simctl ui "$udid" appearance "$appearance" >/dev/null
+    # 外观切换后系统需要一拍才重绘;立刻截图会拿到上一套配色。
+    sleep 2
   fi
   if [ -n "$content_size" ]; then
     UI_LOCK_CONTENT_SIZE="$content_size"
     UI_LOCK_CONTENT_SIZE_PREV="$(xcrun simctl ui "$udid" content_size 2>/dev/null || true)"
     xcrun simctl ui "$udid" content_size "$content_size" >/dev/null
+    sleep 2
   fi
 }
 

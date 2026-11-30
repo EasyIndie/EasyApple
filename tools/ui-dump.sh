@@ -5,8 +5,8 @@
 # 截完自动恢复 —— 截图与 OCR 断言因此可复现(见 docs/06 §2.1)。
 #
 # 用法:
-#   tools/ui-dump.sh                                  # 自动挑设备(已启动 > iPhone 17 > 最新)
-#   tools/ui-dump.sh --device "iPhone 17" --out /tmp/a.png
+#   tools/ui-dump.sh                                  # 自动挑设备(已启动 > iPhone 18 Pro > 最新)
+#   tools/ui-dump.sh --device "iPhone 18 Pro" --out /tmp/a.png
 #   tools/ui-dump.sh --udid <UDID> --out /tmp/a.png
 #   tools/ui-dump.sh --appearance dark                # 深色模式截图
 #   tools/ui-dump.sh --content-size accessibility-large   # 大字号截图

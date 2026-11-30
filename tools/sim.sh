@@ -4,8 +4,8 @@
 # 用法:
 #   tools/sim.sh list                       # 可用设备
 #   tools/sim.sh runtimes                   # 已装 runtime
-#   tools/sim.sh boot "iPhone 17"           # 启动(按名字子串或 UDID)
-#   tools/sim.sh udid "iPhone 17"           # 解析 UDID(空参数 = 自动挑一台)
+#   tools/sim.sh boot "iPhone 18 Pro"           # 启动(按名字子串或 UDID)
+#   tools/sim.sh udid "iPhone 18 Pro"           # 解析 UDID(空参数 = 自动挑一台)
 #   tools/sim.sh install <udid> <app路径>
 #   tools/sim.sh launch <udid> <bundleid>
 #   tools/sim.sh screenshot <udid> <文件>

@@ -16,6 +16,10 @@ apps/<AppName>/
 ```
 
 - Bundle ID 约定:`com.easyapple.<appname 小写>`。
+- 真实产品需要固定包名时,在 `apps/<AppName>/bundle.properties` 写一行
+  `bundle_id=<反向域名>` 覆盖(`bundle.sh` / `run-sim.sh` / `handoff-app.sh` 共用
+  `bundle_id_for_app`;`repo-check.sh` 校验格式)。例:`apps/OrzMusic/bundle.properties`
+  → `com.jokerhub.orzmusic.apple`。
 - 端口名:`<AppName>` / `<AppName>Core` / `<AppName>CoreTests`。
 
 ## 2. 版本号:唯一来源是 `version.properties`(决策 D8)

@@ -6,7 +6,7 @@
 #
 # 用法:
 #   tools/ui-scan.sh                       # 对 booted 设备截图并 OCR
-#   tools/ui-scan.sh --device "iPhone 17"
+#   tools/ui-scan.sh --device "iPhone 18 Pro"
 #   tools/ui-scan.sh --input /tmp/a.png    # 直接 OCR 已有截图(不重新截图)
 #   tools/ui-scan.sh --json                # JSON(含置信度与归一化坐标)
 #   tools/ui-scan.sh --fast                # 更快,中文略糙(默认 accurate)
@@ -16,7 +16,7 @@
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/_common.sh"
 
-DEVICE="${SIM_DEVICE:-iPhone 17}"
+DEVICE="${SIM_DEVICE:-iPhone 18 Pro}"
 INPUT=""
 FIX_STATUS=1
 APPEARANCE=""

@@ -1,6 +1,9 @@
 # 03 — 模拟器 CLI
 
 > **状态:已在 Air 实测**(iPhone 17 上 `simctl install` + `launch` 成功,进程稳定)。
+> 2026-11-24 清理：本机只保留 **iPhone 18 Pro** 与 **iPad Pro 13-inch (M5)** 两台；
+> `tools/` 默认设备改为 iPhone 18 Pro（见 `simctl_resolve_device`）。
+> 同时删除无设备使用的 iPhone Duo 专用 runtime（`24B91016s`，7.8G），保留 `24B8117`。
 
 ## 1. 核心命令(实测)
 
@@ -26,14 +29,15 @@ xcrun simctl io <UDID> screenshot /tmp/a.png
 
 - `tools/sim.sh`:`list` / `runtimes` / `boot` / `udid` / `install` / `launch` / `screenshot` / `download-runtime`
 - `tools/run-sim.sh`:打包 + boot + install + launch + 可选截图(一条命令闭环)
+- `tools/run-device.sh`:真机签名/安装/启动/截图（Xcode 自动签名 profile + `devicectl`）
 
 ```bash
 tools/run-sim.sh --screenshot /tmp/a.png              # 自动挑设备
-tools/run-sim.sh --device "iPhone 17" --screenshot /tmp/a.png
+tools/run-sim.sh --device "iPhone 18 Pro" --screenshot /tmp/a.png
 tools/run-sim.sh --udid <UDID> --screenshot /tmp/a.png
 ```
 
-**自动挑设备的优先级**:已启动的 iPhone > 名字叫 `iPhone 17` 的 > 最新 runtime 的 iPhone。
+**自动挑设备的优先级**:已启动的 iPhone > 名字叫 `iPhone 18 Pro` 的 > 最新 runtime 的 iPhone。
 同名设备在多个 runtime 各有一份时,不再「取列表第一个」——那个顺序不保证会选到新的。
 
 ## 3. Xcode 27 的变化:`Simulator.app` 被移除
@@ -49,8 +53,8 @@ tools/run-sim.sh --udid <UDID> --screenshot /tmp/a.png
 用 `tools/sim.sh udid`:
 
 ```bash
-tools/sim.sh udid                 # 自动挑一台(已启动 > iPhone 17 > 最新)
-tools/sim.sh udid "iPhone 17"     # 按名字子串
+tools/sim.sh udid                 # 自动挑一台(已启动 > iPhone 18 Pro > 最新)
+tools/sim.sh udid "iPhone 18 Pro"     # 按名字子串
 tools/sim.sh udid <UDID>          # 原样返回
 ```
 

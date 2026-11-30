@@ -1,14 +1,14 @@
-import XCTest
+import Testing
 @testable import TemplateAppCore
 
-final class GreetingTests: XCTestCase {
+struct GreetingTests {
 
-    func testGreetingUsesAppName() {
-        XCTAssertEqual(Greeting(appName: "TemplateApp").text, "Hello, TemplateApp")
+    @Test func `Greeting uses app name`() {
+        #expect(Greeting(appName: "TemplateApp").text == "Hello, TemplateApp")
     }
 
-    func testGreetingIsEquatable() {
-        XCTAssertEqual(Greeting(appName: "A"), Greeting(appName: "A"))
-        XCTAssertNotEqual(Greeting(appName: "A"), Greeting(appName: "B"))
+    @Test func `Greeting is equatable`() {
+        #expect(Greeting(appName: "A") == Greeting(appName: "A"))
+        #expect(Greeting(appName: "A") != Greeting(appName: "B"))
     }
 }

@@ -179,6 +179,13 @@ for d in "$REPO_ROOT"/apps/*/; do
   app_count=$((app_count+1))
   [ -f "$d/README.md" ] || warn "apps/$app 缺少 README.md(用 new-app.sh 生成会带)"
   [ -f "$d/ui-assertions.txt" ] || warn "apps/$app 缺少 ui-assertions.txt,verify-all 会跳过文本断言"
+  if [ -f "$d/bundle.properties" ]; then
+    app_bundle_id="$(sed -n 's/^[[:space:]]*bundle_id[[:space:]]*=[[:space:]]*//p' "$d/bundle.properties" | head -1 | tr -d '[:space:]')"
+    case "$app_bundle_id" in
+      *.*.*) ;;
+      *) fail "apps/$app/bundle.properties 的 bundle_id 不是反向域名: '${app_bundle_id:-空}'"; app_bad=1 ;;
+    esac
+  fi
 done
 if [ -f "$REPO_ROOT/template/Package.swift" ] && [ -f "$REPO_ROOT/template/README.md" ]; then
   pass "template/ 存在($app_count 个应用)"

@@ -7,6 +7,39 @@
 
 ## [Unreleased]
 
+### Added
+
+- **OrzMusic Apple 客户端孵化（`apps/OrzMusic`）**:对齐 `OrzGeeker/OrzMusic`
+  Android 客户端的 core 语义（DTO / Transport / 队列 / 播放策略 / 解码清单），
+  SwiftUI 曲库、搜索、队列、歌单、设置，AVPlayer 播 `directFile` / `serverDecode`；
+  `wasmDecode` 明确提示本机解码器未接入。37 个 Swift Testing 用例（Core 34 + Native 3）+ iOS 模拟器 OCR 断言通过。
+  见 [docs/11](docs/11-orzmusic-apple.md)。
+- **工具链**:`apps/<App>/bundle.properties` 支持 per-app Bundle ID 覆盖
+  （`bundle.sh` / `run-sim.sh` / `handoff-app.sh` 共用，`repo-check.sh` 校验）；
+  iOS 产物默认放行 `NSAllowsLocalNetworking` 并声明 `UIBackgroundModes=audio`。
+- **OrzMusic 界面按品牌与布局重构（SwiftUI + Apple 最新设计原则）**：最低 iOS/macOS 26；
+  固定深色品牌外观（D24，与 Web/Android 同一色板）、宽屏 `NavigationSplitView` 格式侧栏 +
+  顶栏 + 六列表格 + 底部播放坞，窄屏品牌顶栏 + 两行格式导航 + 列表 + 播放坞；
+  队列/设置改为 sheet；黑底品牌封面与薄荷描边播放键；顶栏/侧栏/播放坞用 Liquid Glass 材质；
+  `@Observable`、`ContentUnavailableView`、动态字体与无障碍标签；
+  iPhone/iPad/队列/设置/正在播放均已截图验证。
+- **媒体会话**：`MPRemoteCommandCenter` / `MPNowPlayingInfoCenter` 接锁屏、控制中心、
+  耳机线控与 ±15 秒。
+- **测试统一 Swift Testing（D22）**：OrzMusic 37 例（Core 34 + Native 3）+ 1 个手动 conformance、EnvDemo 3 例、`template/` 2 例
+  全部迁移到 `import Testing` / `@Test` / `#expect`；`swift test` 与
+  `tools/test-ios.sh` 两条链路都通过。新应用从模板生成即默认 Swift Testing。
+- **Apple 原生解码接入（D25 / D26）**：消费 OrzAudioCore v1.4.0 apple-full XCFramework
+  （iOS/macOS 静态切片，23 格式）；新增 `OrzMusicNative` C ABI 封装与流式
+  `NativePCMPlayer`（后台解码 → ring buffer → `AVAudioEngine` / `AVAudioSourceNode`），
+  不再写整曲 WAV；raw 文件缓存，首播只等首块解码。MOD / sc68 流式实测通过。
+- **跨端 conformance（D26 后续）**：新增 `tools/conformance-apple.sh` 与
+  `ConformanceTests`，用 upstream v1.4.0 macOS arm64 报告比对 23 格式的 PCM
+  float/int16 SHA-256 与 seek；模拟器 `-OrzStressSeek` 跑 12 次 seek/pause。
+  App 整体转为 GPL-3.0-or-later，新增 `LICENSE` / `THIRD_PARTY_NOTICES.md`。
+- **上游 issue 拆分**：把统一解码清单拆成 7 个 OrzAudioCore 子任务（Apple full XCFramework、
+  制品校验、跨端 conformance、Android AAR、Web Worker 桥接、runtime metadata、
+  Apple/Web 文档与许可证），挂在 issue #2 下。
+
 ## [0.4.1] - 2026-11-22
 
 ### Added

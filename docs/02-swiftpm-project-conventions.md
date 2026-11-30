@@ -77,6 +77,10 @@ xcrun swift build -c release --triple arm64-apple-ios-simulator \
 
 ## 5. 单元测试的可测性
 
+> **测试框架 = Swift Testing（D22，2026-11-23 起）。** 用 `import Testing`、`struct` suite、
+> `@Test`、`#expect` / `try #require`；XCTest 只留给 XCUITest 与 `measure` 性能 API。
+> 宿主机与 iOS 运行时两条链路都已实测（OrzMusic 37 例 + 1 手动 conformance / EnvDemo 3 例 / 模板 2 例）。
+
 只测**纯逻辑**(如 `formatBytes` / `formatAsText`),不测真实环境读取。
 
 - `formatBytes`:固定 `en_US_POSIX` locale,输出确定(避免 `ByteCountFormatter` 的本地化差异)。

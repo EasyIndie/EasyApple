@@ -30,6 +30,8 @@ while IFS= read -r APP; do
   step "build($APP)"   bash "$REPO_ROOT/tools/build.sh" "$APP"
   step "test($APP)"    bash "$REPO_ROOT/tools/test.sh" "$APP"
   step "run-sim($APP)" bash "$REPO_ROOT/tools/run-sim.sh" --app "$APP"
+  # launch 返回 ≠ 首帧已渲染;新应用可能还在加载首屏数据。给截图/OCR 一个稳定的等待窗口。
+  sleep "${UI_SETTLE:-12}"
   step "ui-dump($APP)" bash "$REPO_ROOT/tools/ui-dump.sh" --out "$REPO_ROOT/.tmp/ui-$APP.png"
   if has_ui_assertions "$APP"; then
     step "ui-assert($APP)" bash "$REPO_ROOT/tools/ui-assert.sh" --app "$APP"

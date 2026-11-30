@@ -95,7 +95,7 @@ fi
 
 VERSION="$(version_from_props)"
 BUNDLE_VERSION="$(bundle_version_from_props)"
-BUNDLE_ID="com.easyapple.$(printf '%s' "$APP" | tr '[:upper:]' '[:lower:]')"
+BUNDLE_ID="$(bundle_id_for_app "$APP")"
 COMMIT="$(git -C "$REPO_ROOT" rev-parse --short HEAD 2>/dev/null || echo unknown)"
 TAG="$(git -C "$REPO_ROOT" describe --tags --abbrev=0 2>/dev/null || echo none)"
 XCODE="$(xcrun xcodebuild -version 2>/dev/null | tr '\n' ' ' | sed 's/ *$//')"

@@ -40,6 +40,11 @@ tools/ui-assert.sh --app EnvDemo --no-fix-status  # 不想动状态栏时
 
 实测(2026-10-19):固定后截图状态栏为 `09:41`,OCR 文本第一行稳定为 `09:41`;
 截图结束后 `simctl status_bar list` 恢复为空,外观恢复为原值。
+
+> **刚启动的 app 可能还没渲染首帧。** `run-sim.sh` 在 `simctl launch` 之前会先
+> `simctl terminate` 旧进程(否则 `launch` 复用旧实例,截图会带着上一次的滚动位置/弹层),
+> 启动后默认等 3s(`SIM_LAUNCH_SETTLE` 可覆盖);`verify-all.sh` 在截图前再等 8s
+> (`UI_SETTLE` 可覆盖)。如果应用首屏要等网络,直接调大 `UI_SETTLE`。
 若模拟器**原本就有**状态栏覆盖,工具会保留并提示手动 `simctl status_bar <udid> clear`。
 
 ## 3. 文本级验收:原生 OCR(已验证,D15)
@@ -152,7 +157,7 @@ iOS 运行时里跑。Xcode 会为 SwiftPM 包自动生成聚合 scheme **`<包�
 ```bash
 tools/test-ios.sh                      # 遍历 apps/,跑在默认模拟器
 tools/test-ios.sh EnvDemo --coverage   # 覆盖率
-tools/test-ios.sh --device "iPhone 17" --filter EnvDemoCoreTests/EnvironmentReportTests
+tools/test-ios.sh --device "iPhone 18 Pro" --filter EnvDemoCoreTests/EnvironmentReportTests
 ```
 
 实测(2026-10-19,Xcode 27.0 / iOS 26.4.1 模拟器):`EnvDemo` **3 通过 / 0 失败**,

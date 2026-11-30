@@ -1,16 +1,16 @@
-import XCTest
+import Testing
 @testable import EnvDemoCore
 
-final class EnvironmentReportTests: XCTestCase {
+struct EnvironmentReportTests {
 
-    func testFormatBytes() {
-        XCTAssertEqual(formatBytes(0), "0.00 B")
-        XCTAssertEqual(formatBytes(1024), "1.00 KB")
-        XCTAssertEqual(formatBytes(17_179_869_184), "16.00 GB")
-        XCTAssertEqual(formatBytes(549_755_813_888), "512.00 GB")
+    @Test func `Format bytes`() {
+        #expect(formatBytes(0) == "0.00 B")
+        #expect(formatBytes(1024) == "1.00 KB")
+        #expect(formatBytes(17_179_869_184) == "16.00 GB")
+        #expect(formatBytes(549_755_813_888) == "512.00 GB")
     }
 
-    func testFormatAsTextContainsKeyFields() {
+    @Test func `Formatted text contains key fields`() {
         let report = EnvironmentReport(
             model: "Mac14,2",
             osName: "macOS",
@@ -24,17 +24,17 @@ final class EnvironmentReportTests: XCTestCase {
             gpuName: "Apple M1"
         )
         let text = report.formatAsText()
-        XCTAssertTrue(text.contains("型号: Mac14,2"))
-        XCTAssertTrue(text.contains("系统: macOS 27.0"))
-        XCTAssertTrue(text.contains("模拟器: 否"))
-        XCTAssertTrue(text.contains("架构: arm64"))
-        XCTAssertTrue(text.contains("屏幕: 1512 x 982 pt"))
-        XCTAssertTrue(text.contains("内存: 16.00 GB"))
-        XCTAssertTrue(text.contains("存储: 512.00 GB"))
-        XCTAssertTrue(text.contains("GPU: Apple M1"))
+        #expect(text.contains("型号: Mac14,2"))
+        #expect(text.contains("系统: macOS 27.0"))
+        #expect(text.contains("模拟器: 否"))
+        #expect(text.contains("架构: arm64"))
+        #expect(text.contains("屏幕: 1512 x 982 pt"))
+        #expect(text.contains("内存: 16.00 GB"))
+        #expect(text.contains("存储: 512.00 GB"))
+        #expect(text.contains("GPU: Apple M1"))
     }
 
-    func testFormatAsTextOmitsScreenWhenZero() {
+    @Test func `Formatted text omits screen when zero`() {
         let report = EnvironmentReport(
             model: "X",
             osName: "macOS",
@@ -48,6 +48,6 @@ final class EnvironmentReportTests: XCTestCase {
             gpuName: ""
         )
         let text = report.formatAsText()
-        XCTAssertFalse(text.contains("屏幕:"))
+        #expect(!text.contains("屏幕:"))
     }
 }

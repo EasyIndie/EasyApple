@@ -15,7 +15,7 @@
 | `Package.swift` | SwiftPM 工程真相(Core library + executable + 单测) |
 | `Sources/TemplateAppCore/Greeting.swift` | 最小纯逻辑,不 import SwiftUI |
 | `Sources/TemplateApp/TemplateApp.swift` | 最小 SwiftUI `@main` + 一屏文本 |
-| `Tests/TemplateAppCoreTests/` | 宿主机 `swift test` 可跑的纯逻辑单测 |
+| `Tests/TemplateAppCoreTests/` | 宿主机 `swift test` 可跑的纯逻辑单测（Swift Testing，D22） |
 | `ui-assertions.txt` | 默认 OCR 断言(`Hello` / `template`),生成后请改成自己的 |
 
 ## 改这个目录要注意

@@ -70,11 +70,24 @@ codesign --force --sign - App.app       # 实测:simctl install 直接接受
 codesign --verify --deep --strict App.app
 ```
 
+真机则使用 Xcode Automatic Signing 生成的 development/wildcard profile：
+
+```bash
+tools/bundle.sh --platform iOSDevice --profile <mobileprovision>
+# 或一步安装/启动/截图
+tools/run-device.sh --app OrzMusic --udid <UDID> --screenshot /tmp/real.png
+```
+
+`run-device.sh` 只从 `~/Library/MobileDevice/Provisioning Profiles/` 自动挑包含目标
+UDID 的有效 profile；**profile 不提交仓库**。当前 iPhone SE3 / iPad Pro 12.9"
+已用 wildcard profile 安装并验证原生 MOD 播放。
+
 ## 6. 一键
 
 ```bash
 tools/bundle.sh                       # macOS(默认 release)
 tools/bundle.sh --platform iOSSimulator
+tools/bundle.sh --platform iOSDevice --profile <mobileprovision>  # 真机
 tools/run-sim.sh                      # 打包 + 装进模拟器 + 启动
 ```
 

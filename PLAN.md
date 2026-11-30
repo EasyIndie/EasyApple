@@ -158,6 +158,39 @@
 
 ---
 
+## Phase H — OrzMusic Apple 客户端孵化(对齐上游 Android 客户端)
+
+> 应用在 `apps/OrzMusic`,口径见 [docs/11](docs/11-orzmusic-apple.md)。
+> 上游:`OrzGeeker/OrzMusic` 的 `clients/android` + `Docs/api.md`。
+
+- [x] **H1** 用 `tools/new-app.sh OrzMusic` 从模板生成;`bundle.properties` 固定
+  `com.jokerhub.orzmusic.apple`(工具链新增 per-app Bundle ID 覆盖)
+- [x] **H2** `OrzMusicCore` 对齐 Android `:core`:DTO / Transport / PlaybackQueue /
+  PlaybackPolicy / DecoderManifest / FormatCatalog / UrlResolver / CacheKey
+- [x] **H3** 单测对齐 Android 同批用例(queue 9 / policy 8 / URL 3 / 缓存 2 /
+  DTO 解析 8 / 格式分组 4 + Native 3,共 37 例 + 手动 conformance),统一用 **Swift Testing**(D22)
+- [x] **H4** App 层:`URLSessionTransport`(Retrofit 对应物)、`AVPlayerAudioPlayer`
+  (ExoPlayer 对应物)、`RuntimeDecoderManifest`(运行时探测落点)
+- [x] **H5** SwiftUI + Apple 最新设计原则:iOS/macOS 26、固定深色品牌外观(D24)、Liquid Glass;
+  `NavigationSplitView` 侧栏 + 顶栏 + 六列表格 + 底部播放坞(宽屏)/单栏+两行格式导航+播放坞(窄屏);
+  队列/设置 sheet、正在播放黑底品牌封面
+- [x] **H6** 实测:`swift test` 37/37(Swift Testing;conformance 默认跳过);`test-ios` 37/37;iOS 模拟器启动;
+  OCR 3/3(`Orz`/`Tracks`/`CHIP`);iPad 侧栏+六列表格、队列/设置 sheet、播放坞、正在播放渲染;
+  AVPlayer 播 `directFile`(mp3);原生流式 MOD(raw 15,630B)与 sc68(raw 16,758B)实测;
+  `MediaSessionController` 已接锁屏/线控
+- [x] **H7** 接入 OrzAudioCore v1.4.0 apple-full(23 格式):`OrzMusicNative` C ABI 封装,
+  流式 PCM(`AVAudioEngine` + `AVAudioSourceNode` + ring buffer),不再写整曲 WAV;
+  `RuntimeDecoderManifest` 改用运行时探测;模拟器 12 次 seek/pause 压测通过;真机压测留下一阶段
+- [x] **H8** 媒体控制:`MPNowPlayingInfoCenter` / `MPRemoteCommandCenter` 已接;
+  剩余:艺术家页、专辑页、定位当前曲目、App 图标与商店物料
+- [x] **H9** 跨端 conformance:`tools/conformance-apple.sh` 比对 upstream v1.4.0 报告;
+  22/22 fixture 通过(SID 容差、MO3 seek 预期差异),不进入常规 CI
+- [x] **H10** 真机自动签名/安装:iPhone SE3(iOS 27.2)+ iPad Pro 12.9"(iPadOS 27.2.1);
+  `run-device.sh` 自动挑 Xcode wildcard profile,原生 MOD 流式播放通过;锁屏/线控/CarPlay 人工点验
+
+
+---
+
 ## 附录 A — 明确不做的事(out of scope)
 
 - ❌ 找「Linux/Windows 上跑 iOS 模拟器」的方案 —— 原理上不可行,见
@@ -167,7 +200,7 @@
 - ❌ **第三方打包工具**(swift-bundler / XcodeGen / idb)—— 只用原生脚本(D5/D7)。
 - ❌ 让 Intel MBP 参与构建 —— 最高 Xcode 14.2(D1)。
 - ❌ 手写/手维护 `.xcodeproj` —— 不生成不入库(D4)。
-- ❌ 首期做真机签名 / App Store 分发 —— 需付费账号,后置(D6)。
+- ❌ 首期上架 App Store / 正式分发 —— 需付费账号,后置(D6);真机开发签名已在 H10 打通。
 
 ## 附录 B — 计划变更记录
 
@@ -191,6 +224,11 @@
 | 2026-10-24 | App 专用密码认证实测通过;EasyRelease v0.6.3 支持 Installer 身份,新增 `verify-pkg.yml` | run `40101281656` |
 | 2026-10-24 | `.pkg` 真链路验证通过(Developer ID Installer + 公证 + staple) | run `40105139059` |
 | 2026-11-22 | Phase G:模板独立 + 模板冒烟、仓库自检进 verify-all/CI、handoff 交付、发版 0.x 语义、Xcode 选择集中化、设备解析、环境快照刷新 | 对齐 EasyAndroid 的结构化实践(D18–D21) |
+| 2026-11-23 | Phase H:孵化 OrzMusic Apple 客户端(core 语义 + SwiftUI + AVPlayer + 31 单测 + OCR);工具链支持 per-app Bundle ID | 对齐上游 Android 客户端,原生解码留下一阶段 |
+| 2026-11-23 | Phase H 第二阶段:界面改用 iOS/macOS 26 + Liquid Glass + 侧栏/播放坞布局;测试统一 Swift Testing(D22);接媒体会话 | 用户要求 SwiftUI + 最新 HIG;D22 统一测试框架 |
+| 2026-11-23 | 界面按 OrzMusic 品牌重做:固定深色(D24)、宽屏侧栏+顶栏+六列表格+播放坞、窄屏顶栏+格式导航+播放坞、队列/设置 sheet、黑底品牌封面 | 与 Web/Android 布局、风格和体验对齐 |
+| 2026-11-24 | Phase H 第三阶段:接入 OrzAudioCore v1.4.0 full;流式 PCM(AVAudioEngine + ring buffer);原生 seek/pause 压测;跨端 conformance 22/22 | 去掉整曲 WAV、验证 Apple 与 upstream 报告一致 |
+| 2026-11-24 | Phase H 第四阶段:iPhone SE3 / iPad Pro 12.9" 自动签名、安装、原生流式播放；`--platform iOSDevice` + `run-device.sh` | 真机已配对，打通开发签名/装机链路 |
 
 ---
 
@@ -200,7 +238,7 @@
 
 | # | 任务 | 出处 | 为什么后置 | 要做需要 |
 |---|---|---|---|---|
-| A1 | 真机签名 + 装机运行 | [D6](docs/00-decisions.md) | 模拟器不校验签名,零门槛 | 免费 Apple ID(7 天 profile)或付费账号 |
+| A1 | ~~真机签名 + 装机运行~~ ✅ 2026-11-24 完成（H10，`run-device.sh`） | [D6](docs/00-decisions.md) | 已用 Xcode Automatic Signing wildcard profile 打通；profile 不入库 | — |
 | A2 | 分发:TestFlight / App Store | D6 | 同上,且流程重 | 付费账号 + App Store Connect + 公证 |
 | A3 | ~~macOS 产物公证(notarization)~~ ✅ 2026-10-24 完成 | D6 引申 | 已由 EasyRelease 实现(D17);`release.yml` 已切换 | — |
 | A4 | 精确无障碍树 | [D15](docs/00-decisions.md)、[docs/06](docs/06-ui-acceptance.md) | 宿主 AX 与无头冲突;XCUITest 需 xcodeproj | XCUITest + 一次性生成(不入库)`.xcodeproj`,或引入 idb |

@@ -2,14 +2,14 @@
 # tools/ui-assert.sh — 文本级断言(截图 → OCR → 校验包含/不包含),可直接进 CI
 #
 # ⚠️ OCR 是「有损」识别:断言串要选**稳定、无歧义**的(如 `arm64`、`模拟器`),
-#    别用 OCR 容易看错的(实测 `iPhone 17` 可能被识成 `1Phone 17`)。
+#    别用 OCR 容易看错的(实测 `iPhone 18 Pro` 可能被识成 `1Phone 17`)。
 #
 # 用法:
 #   tools/ui-assert.sh --contains "arm64" --contains "模拟器"
 #   tools/ui-assert.sh --not-contains "Error"
 #   tools/ui-assert.sh --app EnvDemo                         # 读 apps/EnvDemo/ui-assertions.txt
 #   tools/ui-assert.sh --input /tmp/a.png --contains "..."   # 复用已有截图
-#   tools/ui-assert.sh --device "iPhone 17" --contains "..."
+#   tools/ui-assert.sh --device "iPhone 18 Pro" --contains "..."
 #   tools/ui-assert.sh --udid <UDID> --contains "..."
 #   tools/ui-assert.sh --appearance dark --contains "..."    # 深色模式断言
 #   tools/ui-assert.sh --no-fix-status --contains "..."      # 不固定状态栏(默认固定)

@@ -9,7 +9,7 @@
 # 用法:
 #   tools/test-ios.sh                       # 遍历 apps/ 下所有应用
 #   tools/test-ios.sh EnvDemo               # 只测指定应用
-#   tools/test-ios.sh --device "iPhone 17"  # 指定模拟器(默认 $SIM_DEVICE 或 iPhone 17)
+#   tools/test-ios.sh --device "iPhone 18 Pro"  # 指定模拟器(默认 $SIM_DEVICE 或 iPhone 18 Pro)
 #   tools/test-ios.sh --filter EnvDemoCoreTests/EnvironmentReportTests
 #   tools/test-ios.sh --coverage            # 打开覆盖率并打印报告
 #
@@ -18,7 +18,7 @@
 set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/_common.sh"
 
-DEVICE="${SIM_DEVICE:-iPhone 17}"
+DEVICE="${SIM_DEVICE:-iPhone 18 Pro}"
 FILTER=""
 COVERAGE=0
 APPS_ARG=()
