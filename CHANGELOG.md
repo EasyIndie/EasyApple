@@ -7,6 +7,8 @@
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-11-30
+
 ### Changed
 
 - **OrzMusic Apple 客户端已迁出**：`apps/OrzMusic` 迁至
