@@ -75,7 +75,7 @@ codesign --verify --deep --strict App.app
 ```bash
 tools/bundle.sh --platform iOSDevice --profile <mobileprovision>
 # 或一步安装/启动/截图
-tools/run-device.sh --app OrzMusic --udid <UDID> --screenshot /tmp/real.png
+tools/run-device.sh --app <App> --udid <UDID> --screenshot /tmp/real.png
 ```
 
 `run-device.sh` 只从 `~/Library/MobileDevice/Provisioning Profiles/` 自动挑包含目标

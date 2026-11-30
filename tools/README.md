@@ -14,7 +14,7 @@
 | `test-ios.sh` | **iOS 运行时单测**:`xcodebuild test -scheme <包名>-Package`(SwiftPM 包,无需 `.xcodeproj`) |
 | `bundle.sh` | **原生打包**:拼 `.app`(macOS / iOSSimulator / iOSDevice)+ 签名 |
 | `run-device.sh` | 真机冒烟:自动挑 Xcode 自动签名 profile → `devicectl` 安装/启动/截图 |
-| `run-device.sh` 用法 | `tools/run-device.sh --app OrzMusic --udid <UDID> --screenshot /tmp/a.png`；profile 从 Xcode 自动签名目录自动发现，不入库 |
+| `run-device.sh` 用法 | `tools/run-device.sh --app <App> --udid <UDID> --screenshot /tmp/a.png`；profile 从 Xcode 自动签名目录自动发现，不入库 |
 | `run-sim.sh` | 打包并在 iOS 模拟器运行(boot→install→launch,可选截图;自动挑设备 / `--udid`) |
 | `sim.sh` | `simctl` 常用操作封装(含 `udid` 解析) |
 | `ui-dump.sh` | 截图验收(截图为先,D7);自动固定状态栏/外观/字号,截完恢复 |

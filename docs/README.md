@@ -17,7 +17,7 @@
 | [08-gotchas.md](08-gotchas.md) | **踩坑速查** |
 | [09-agent-skills.md](09-agent-skills.md) | Apple 开发技能共享、安装与自动更新 |
 | [10-app-lifecycle-and-handoff.md](10-app-lifecycle-and-handoff.md) | **模板 → 孵化 → 交付**:`template/`、`new-app.sh`、`handoff-app.sh` |
-| [11-orzmusic-apple.md](11-orzmusic-apple.md) | **OrzMusic Apple 客户端孵化**:与 Android 的分层/策略对齐、实测记录、原生解码路线图 |
+| [11-orzmusic-apple.md](11-orzmusic-apple.md) | **OrzMusic Apple 客户端迁出记录**:已移至 `OrzMusic/clients/apple`；保留来源、PR 与通用工具边界 |
 | [00-decisions.md](00-decisions.md) | 决策记录(D1–D26,已定稿) |
 
 ## 规划期调研(`research/`,来源/依据,部分已在 Air 核实)

@@ -56,7 +56,7 @@ bundle_version_from_props() {
 # 应用 Bundle ID。
 #
 # 默认按仓库约定 com.easyapple.<小写应用名>;真实产品需要固定包名时,
-# 在 apps/<App>/bundle.properties 里写一行 bundle_id=... 覆盖(如 OrzMusic
+# 在 apps/<App>/bundle.properties 里写一行 bundle_id=... 覆盖(如某个固定 Bundle ID
 # 使用上游预留的 com.jokerhub.orzmusic.apple)。
 bundle_id_for_app() {
   local app="$1" file id

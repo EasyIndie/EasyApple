@@ -57,13 +57,14 @@ PLAN.md              执行计划(活文档)
 docs/research/       规划期调研(带「怎么复核」)
 docs/00-decisions.md 决策记录(决策/理由/状态/怎么改)
 docs/NN-*.md         执行期文档(实测后写,执行阶段创建)
-apps/                可运行的 SwiftPM 工程(孵化区)
+apps/                可运行的 SwiftPM 工程(示例/孵化区；业务客户端迁出后只留 EnvDemo)
 template/            新应用脚手架(new-app.sh 的复制源,不参与发版)
 tools/               构建/模拟器/验收/交付脚本
 version.properties   版本号唯一来源
 .agents/skills/       Apple 开发项目共享的 Codex 技能
 ```
 
+- **OrzMusic Apple 客户端**已迁至 [`OrzGeeker/OrzMusic`](https://github.com/OrzGeeker/OrzMusic) 的 `clients/apple/`，不在本仓库构建；EasyApple 保留通用工具、模板与知识库。
 - **新的调研结论** → `docs/research/`,并在 `docs/research/README.md` 加一行。
 - **新的决定** → `docs/00-decisions.md`,分配下一个 `Dx` 编号。
 - **踩到的坑** → 执行期进 `docs/08-gotchas.md`。

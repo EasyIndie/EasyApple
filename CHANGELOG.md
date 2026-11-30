@@ -7,6 +7,13 @@
 
 ## [Unreleased]
 
+### Changed
+
+- **OrzMusic Apple 客户端已迁出**：`apps/OrzMusic` 迁至
+  [`OrzGeeker/OrzMusic`](https://github.com/OrzGeeker/OrzMusic) 的 `clients/apple/`
+  （PR #72 / merge `3a43c19`）。EasyApple 删除孵化区，保留通用设备/模拟器工具、
+  `template/`、`apps/EnvDemo` 与知识库；`docs/11` 保留迁移记录。
+
 ### Added
 
 - **OrzMusic Apple 客户端孵化（`apps/OrzMusic`）**:对齐 `OrzGeeker/OrzMusic`

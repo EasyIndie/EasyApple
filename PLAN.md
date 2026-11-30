@@ -160,7 +160,8 @@
 
 ## Phase H — OrzMusic Apple 客户端孵化(对齐上游 Android 客户端)
 
-> 应用在 `apps/OrzMusic`,口径见 [docs/11](docs/11-orzmusic-apple.md)。
+> **2026-11-30 已迁出**：`clients/apple` 已合并到 `OrzGeeker/OrzMusic`（PR #72 / `3a43c19`）。
+> 下面的 H1–H10 保留为 EasyApple 孵化记录；当前口径见 [docs/11](docs/11-orzmusic-apple.md)。
 > 上游:`OrzGeeker/OrzMusic` 的 `clients/android` + `Docs/api.md`。
 
 - [x] **H1** 用 `tools/new-app.sh OrzMusic` 从模板生成;`bundle.properties` 固定
@@ -229,6 +230,7 @@
 | 2026-11-23 | 界面按 OrzMusic 品牌重做:固定深色(D24)、宽屏侧栏+顶栏+六列表格+播放坞、窄屏顶栏+格式导航+播放坞、队列/设置 sheet、黑底品牌封面 | 与 Web/Android 布局、风格和体验对齐 |
 | 2026-11-24 | Phase H 第三阶段:接入 OrzAudioCore v1.4.0 full;流式 PCM(AVAudioEngine + ring buffer);原生 seek/pause 压测;跨端 conformance 22/22 | 去掉整曲 WAV、验证 Apple 与 upstream 报告一致 |
 | 2026-11-24 | Phase H 第四阶段:iPhone SE3 / iPad Pro 12.9" 自动签名、安装、原生流式播放；`--platform iOSDevice` + `run-device.sh` | 真机已配对，打通开发签名/装机链路 |
+| 2026-11-30 | OrzMusic Apple 客户端迁出到 `OrzGeeker/OrzMusic/clients/apple`（PR #72 / `3a43c19`）；EasyApple 删除 `apps/OrzMusic`，保留通用工具/模板/知识库 | 与 EasyAndroid 客户端仓外置一致 |
 
 ---
 

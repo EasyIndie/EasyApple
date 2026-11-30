@@ -7,10 +7,10 @@
 #   - profile 里有目标设备 UDID。可用 --profile 显式指定，profile 不入库。
 #
 # 用法:
-#   tools/run-device.sh --app OrzMusic --udid <UDID> --screenshot /tmp/real.png
-#   tools/run-device.sh --app OrzMusic --udid <UDID> --profile ~/Library/MobileDevice/Provisioning\ Profiles/xxx.mobileprovision
-#   tools/run-device.sh --app OrzMusic  # 自动挑一台 physical iPhone
-#   tools/run-device.sh --app OrzMusic --udid <UDID> --launch-arg -OrzAutoPlayFormat --launch-arg mod
+#   tools/run-device.sh --app <App> --udid <UDID> --screenshot /tmp/real.png
+#   tools/run-device.sh --app <App> --udid <UDID> --profile ~/Library/MobileDevice/Provisioning\ Profiles/xxx.mobileprovision
+#   tools/run-device.sh --app <App>  # 自动挑一台 physical iPhone
+#   tools/run-device.sh --app <App> --udid <UDID> --launch-arg -OrzAutoPlayFormat --launch-arg mod
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/_common.sh"
 
