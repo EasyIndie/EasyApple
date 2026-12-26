@@ -153,3 +153,11 @@ EasyRelease 也支持 `.dmg` 与 `.zip` 输入;`release.yml` 的发布步骤会�
 平台账号资格、最新上传/SDK 要求与 Android/Apple 规则快照见
 [`EasyRelease/docs/platform-requirements.md`](https://github.com/EasyIndie/EasyRelease/blob/main/docs/platform-requirements.md)；
 正式发布前按其中的官方链接复核。
+
+其他通用 Apple 发布工具（均在 EasyRelease，项目参数通过输入/配置传入）：
+
+- [`apple-pkg`](https://github.com/EasyIndie/EasyRelease/blob/main/docs/pkg.md)：从 `.app` 生成未签名 Developer ID / App Store PKG；
+- [`apple-profiles`](https://github.com/EasyIndie/EasyRelease/blob/main/docs/profiles.md)：配置化创建/复用 Bundle ID/capability/profile；
+- [`apple-ios-export`](https://github.com/EasyIndie/EasyRelease/blob/main/docs/ios.md)：`.xcarchive` → `ExportOptions.plist` → IPA；
+- [`store-readiness`](https://github.com/EasyIndie/EasyRelease/blob/main/docs/store.md)：离线校验 fastlane 风格商店文案与图片；
+- [`apple-store`](https://github.com/EasyIndie/EasyRelease/blob/main/docs/store.md)：只读查询 ASC builds / 草稿 readiness。
