@@ -134,4 +134,22 @@ EasyRelease 也支持 `.dmg` 与 `.zip` 输入;`release.yml` 的发布步骤会�
 `.pkg` 使用 Developer ID Installer 证书,公证后 `spctl -t install` 通过(2026-10-24 实测)。
 实测 `spctl` 返回 `accepted` / `source=Notarized Developer ID`(2026-10-24,见 D17)。
 
-`is_adhoc_signed()` 与 `tools/open-unsigned-app.sh` 仍保留给本地调试,但不再进入 Release。
+`is_adhoc_signed()` 与 `tools/open-unsigned-app.sh` 仍保留给本地调试，但不再进入 Release。
+
+### 上传 App Store Connect / TestFlight
+
+签名产物上传由 EasyRelease 的 `apple-upload` action 统一处理（IPA / PKG，`altool --validate-app` /
+`--upload-app`，支持 PEM/base64 p8 与旧版 altool 回退）：
+
+```yaml
+- uses: EasyIndie/EasyRelease/apple-upload@apple-v0
+  with:
+    artifact: dist/MyApp.ipa
+    asc_key_id: ${{ secrets.APPLE_ASC_API_KEY_ID }}
+    asc_issuer_id: ${{ secrets.APPLE_ASC_ISSUER_ID }}
+    asc_key_p8: ${{ secrets.APPLE_ASC_API_KEY }}
+```
+
+平台账号资格、最新上传/SDK 要求与 Android/Apple 规则快照见
+[`EasyRelease/docs/platform-requirements.md`](https://github.com/EasyIndie/EasyRelease/blob/main/docs/platform-requirements.md)；
+正式发布前按其中的官方链接复核。
