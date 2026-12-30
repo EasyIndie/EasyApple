@@ -28,6 +28,10 @@
 | `verify-all.sh` | 总验收:repo-check → doctor → sync-version → template → 每应用 build → test → run-sim → ui-dump → ui-assert |
 | `release.sh` | Conventional Commits → SemVer;改版本 / 打 tag |
 | `open-unsigned-app.sh` | 打开 ad-hoc(未真实签名)产物:去 Gatekeeper 隔离 + 启动(发布包附带) |
+| `easyrelease.sh` | 按固定 tag 获取 EasyRelease 检出（Apple 发布/ASC 通用能力库） |
+| `apple-mas-pkg.sh` | 封装 EasyRelease `apple-mas-pkg`：App Store profile/entitlements 签名并生成 `.pkg` |
+| `asc-sync-version.sh` | 封装 EasyRelease `asc-versions`：同步 ASC 版本草稿 |
+| `asc-upload.sh` | 封装 EasyRelease `apple-upload`：校验并上传 `.ipa` / `.pkg` |
 
 ## 常用
 
