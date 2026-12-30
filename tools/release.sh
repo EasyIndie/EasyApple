@@ -4,6 +4,7 @@
 #   tools/release.sh --dry-run                  # 只打印建议版本
 #   tools/release.sh --check-commits [range]    # 只校验提交信息(默认 上一个tag..HEAD)
 #   tools/release.sh                            # 更新 version.properties + CHANGELOG,提交并打 tag
+#   tools/release.sh --dry-run --tag-prefix apple-v --version-file path/version.properties
 #
 # 段位规则:
 #   type! 或正文含 BREAKING CHANGE:  → MAJOR(0.x 阶段只升 MINOR,见 docs/05)
@@ -16,8 +17,19 @@ source "$(dirname "${BASH_SOURCE[0]}")/_common.sh"
 ACTION="${1:---release}"
 [ "$ACTION" = "--release" ] || [ "$ACTION" = "--dry-run" ] || [ "$ACTION" = "--check-commits" ] \
   || die "未知参数: $ACTION(可用 --dry-run / --check-commits [range])"
-
-LAST_TAG="$(git -C "$REPO_ROOT" describe --tags --abbrev=0 2>/dev/null || true)"
+if [ "$#" -gt 1 ]; then
+  shift
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --tag-prefix) TAG_PREFIX="${2:?}"; shift 2 ;;
+      --version-file) VERSION_FILE="${2:?}"; shift 2 ;;
+      --changelog-file) CHANGELOG_FILE="${2:?}"; shift 2 ;;
+      *) die "未知参数: $1" ;;
+    esac
+  done
+fi
+TAG_PREFIX="${TAG_PREFIX:-}"
+LAST_TAG="$(git -C "$REPO_ROOT" describe --tags --abbrev=0 --match "${TAG_PREFIX}*" 2>/dev/null || git -C "$REPO_ROOT" describe --tags --abbrev=0 2>/dev/null || true)"
 
 if [ "$ACTION" = "--check-commits" ]; then
   RANGE="${2:-${LAST_TAG:+$LAST_TAG..}HEAD}"
@@ -40,7 +52,9 @@ fi
 DRY=0
 [ "$ACTION" = "--dry-run" ] && DRY=1
 
-CUR="$(version_from_props)"
+VF="${VERSION_FILE:-$REPO_ROOT/version.properties}"
+CLE="${CHANGELOG_FILE:-$REPO_ROOT/CHANGELOG.md}"
+CUR="$(grep -E '^version=' "$VF" 2>/dev/null | head -1 | cut -d= -f2 | tr -d '[:space:]')"
 MAJOR="${CUR%%.*}"; rest="${CUR#*.}"; MINOR="${rest%%.*}"; PATCH="${rest##*.}"
 
 RANGE="${LAST_TAG:+$LAST_TAG..}HEAD"
@@ -75,21 +89,21 @@ note "当前 $CUR → 建议 $NEXT($BUMP)"
 
 if [ "$DRY" = 1 ]; then echo "$NEXT"; exit 0; fi
 
-sed -i '' "s/^version=.*/version=$NEXT/" "$REPO_ROOT/version.properties"
-ok "version.properties → $NEXT"
+sed -i '' "s/^version=.*/version=$NEXT/" "$VF"
+ok "$VF → $NEXT"
 
 today="$(date +%Y-%m-%d)"
-if grep -q '^## \[Unreleased\]' "$REPO_ROOT/CHANGELOG.md"; then
+if grep -q '^## \[Unreleased\]' "$CLE"; then
   awk -v ver="$NEXT" -v day="$today" '
     /^## \[Unreleased\]/ { print; print ""; print "## [" ver "] - " day; next } 1
-  ' "$REPO_ROOT/CHANGELOG.md" > "$REPO_ROOT/CHANGELOG.md.tmp"
-  mv "$REPO_ROOT/CHANGELOG.md.tmp" "$REPO_ROOT/CHANGELOG.md"
+  ' "$CLE" > "$CLE.tmp"
+  mv "$CLE.tmp" "$CLE"
   ok "CHANGELOG.md 已插入 [$NEXT]"
 fi
 
-git -C "$REPO_ROOT" add version.properties CHANGELOG.md
+git -C "$REPO_ROOT" add "$VF" "$CLE"
 git -C "$REPO_ROOT" commit -m "chore(release): $NEXT"
 # 必须用附注标签(-a):轻量标签不被 `git push --follow-tags` 推送,release.yml 不会触发
-git -C "$REPO_ROOT" tag -a "$NEXT" -m "Release $NEXT"
-ok "已提交并打 tag: $NEXT"
+git -C "$REPO_ROOT" tag -a "${TAG_PREFIX}${NEXT}" -m "Release $NEXT"
+ok "已提交并打 tag: ${TAG_PREFIX}${NEXT}"
 note "下一步:git push --follow-tags(触发 release.yml)"
