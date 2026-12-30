@@ -17,6 +17,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/_common.sh"
 ACTION="${1:---release}"
 [ "$ACTION" = "--release" ] || [ "$ACTION" = "--dry-run" ] || [ "$ACTION" = "--check-commits" ] \
   || die "未知参数: $ACTION(可用 --dry-run / --check-commits [range])"
+RANGE_ARG=""
 if [ "$#" -gt 1 ]; then
   shift
   while [ $# -gt 0 ]; do
@@ -24,7 +25,13 @@ if [ "$#" -gt 1 ]; then
       --tag-prefix) TAG_PREFIX="${2:?}"; shift 2 ;;
       --version-file) VERSION_FILE="${2:?}"; shift 2 ;;
       --changelog-file) CHANGELOG_FILE="${2:?}"; shift 2 ;;
-      *) die "未知参数: $1" ;;
+      *)
+        if [ "$ACTION" = "--check-commits" ] && [ -z "$RANGE_ARG" ]; then
+          RANGE_ARG="$1"; shift
+        else
+          die "未知参数: $1"
+        fi
+        ;;
     esac
   done
 fi
@@ -32,7 +39,7 @@ TAG_PREFIX="${TAG_PREFIX:-}"
 LAST_TAG="$(git -C "$REPO_ROOT" describe --tags --abbrev=0 --match "${TAG_PREFIX}*" 2>/dev/null || git -C "$REPO_ROOT" describe --tags --abbrev=0 2>/dev/null || true)"
 
 if [ "$ACTION" = "--check-commits" ]; then
-  RANGE="${2:-${LAST_TAG:+$LAST_TAG..}HEAD}"
+  RANGE="${RANGE_ARG:-${LAST_TAG:+$LAST_TAG..}HEAD}"
   bad=0
   while IFS= read -r subject; do
     [ -n "$subject" ] || continue
